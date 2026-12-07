@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Usuarios e Identidades · CAS BUAP{% endblock %}
+{% block header_title %}Usuarios e Identidades{% endblock %}
+{% block header_desc %}Administración de directorio, roles RBAC y control de estado de cuentas.{% endblock %}
+
+{% block content %}
+{% if can('crear_usuarios') %}
+<div class="card">
+  <h3>Registrar Nueva Identidad (RF01 / RF02)</h3>
+  <form action="{{ url_for('usuarios') }}" method="POST" class="form-grid">
+    <input type="text" name="id" placeholder="ID (ej. USR-008)" required>
+    <input type="text" name="name" placeholder="Nombre completo" required>
+    <select name="role">
+      <option value="Administrador">Administrador</option>
+      <option value="Profesor">Profesor</option>
+      <option value="Técnico">Técnico</option>
+      <option value="Estudiante" selected>Estudiante</option>
+      <option value="Auditor">Auditor</option>
+    </select>
+    <select name="dept">
+      <option value="Sistemas">Sistemas</option>
+      <option value="Redes">Redes</option>
+      <option value="IoT">IoT</option>
+      <option value="Seguridad" selected>Seguridad</option>
+    </select>
+    <select name="vlan">
+      <option value="VLAN 10">VLAN 10 (Admin)</option>
+      <option value="VLAN 20">VLAN 20 (Profesores)</option>
+      <option value="VLAN 30" selected>VLAN 30 (Estudiantes)</option>
+      <option value="VLAN 40">VLAN 40 (IoT)</option>
+    </select>
+    <select name="mfa">
+      <option value="1">MFA Obligatorio</option>
+      <option value="0">Sin MFA</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Crear Usuario</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>Directorio de Identidades</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Nombre</th><th>Rol</th><th>Departamento</th><th>VLAN</th><th>MFA</th><th>Estado</th><th>Acción</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u['id'] }}</td>
+          <td>{{ u['name'] }}</td>
+          <td><strong>{{ u['role'] }}</strong></td>
+          <td>{{ u['dept'] }}</td>
+          <td>{{ u['vlan'] }}</td>
+          <td>{{ 'Habilitado' if u['mfa_enabled'] else 'No' }}</td>
+          <td><span class="{{ 'tag-allow' if u['active'] else 'tag-deny' }}">{{ 'Activo' if u['active'] else 'Deshabilitado' }}</span></td>
+          <td>
+            <form action="{{ url_for('toggle_user', target_id=u['id']) }}" method="POST">
+              <button type="submit" class="btn btn-secondary btn-sm">{{ 'Desactivar' if u['active'] else 'Activar' }}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Matriz de Permisos RBAC</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Operación</th>
+          {% for role_name in matrix.keys() %}
+            <th>{{ role_name }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for op_key, op_label in operations %}
+        <tr>
+          <td>{{ op_label }}</td>
+          {% for role_name, perms in matrix.items() %}
+            <td><span class="{{ 'tag-allow' if perms[op_key] else 'tag-deny' }}">{{ 'SÍ' if perms[op_key] else 'NO' }}</span></td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

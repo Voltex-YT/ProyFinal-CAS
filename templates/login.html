@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio de Sesión · Control de Acceso FCC BUAP</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <div class="auth-overlay">
+    <div class="auth-split-card">
+      <div class="auth-left-panel">
+        <div class="auth-left-content">
+          <div class="logo-halo-stage">
+            <svg class="halo-svg" viewBox="0 0 400 400" aria-hidden="true">
+              <defs>
+                <filter id="halo-glow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <g class="ring-spin-slow" filter="url(#halo-glow)">
+                <circle cx="200" cy="200" r="184" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="45 14 12 14" opacity="0.6" />
+                <circle cx="200" cy="200" r="170" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-dasharray="90 25 20 25" opacity="0.5" />
+                <path d="M 38 145 L 70 145 L 82 157 L 115 157 M 285 243 L 318 243 L 330 255 L 362 255" fill="none" stroke="#bae6fd" stroke-width="2" opacity="0.65" />
+                <rect x="192" y="10" width="16" height="8" fill="none" stroke="#bae6fd" stroke-width="1.5" opacity="0.75" />
+                <rect x="192" y="382" width="16" height="8" fill="none" stroke="#bae6fd" stroke-width="1.5" opacity="0.75" />
+                <path d="M 95 62 L 112 78 L 132 78 M 268 322 L 288 322 L 305 338" fill="none" stroke="#7dd3fc" stroke-width="1.8" opacity="0.7" />
+              </g>
+
+              <g class="ring-spin-reverse" filter="url(#halo-glow)">
+                <circle cx="200" cy="200" r="146" fill="none" stroke="#0ea5e9" stroke-width="2.2" stroke-dasharray="30 10 6 10 18 10" opacity="0.75" />
+                <circle cx="200" cy="200" r="134" fill="none" stroke="#e0f2fe" stroke-width="1.2" stroke-dasharray="8 8" opacity="0.55" />
+                <polygon points="200,48 206,58 194,58" fill="#bae6fd" opacity="0.85" />
+                <polygon points="200,352 206,342 194,342" fill="#bae6fd" opacity="0.85" />
+                <polygon points="48,200 58,194 58,206" fill="#bae6fd" opacity="0.85" />
+                <polygon points="352,200 342,194 342,206" fill="#bae6fd" opacity="0.85" />
+              </g>
+            </svg>
+
+            <div class="logo-frame">
+              <img src="{{ url_for('project_resources', filename='logo.jpg') }}" alt="Logo Equipo">
+            </div>
+          </div>
+
+          <h2 class="project-title">Proyecto Final</h2>
+          <div class="team-list">
+            <div class="team-member">Gustavo Flores Aguilar - <span>202442654</span></div>
+            <div class="team-member">Jesús Neria Gómez - <span>202438968</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-right-panel">
+        <div class="auth-brand">
+          <span class="badge-azure">Microsoft Entra ID · Backend Flask</span>
+          <h1>Control de Acceso Universitario</h1>
+          <p>Laboratorio de Cómputo, Redes e IoT — FCC BUAP</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash-msg {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('login') }}" method="POST">
+          <label for="user_id">Identidad Registrada</label>
+          <select id="user_id" name="user_id" required>
+            {% for u in users %}
+              <option value="{{ u['id'] }}" data-mfa="{{ u['mfa_enabled'] }}">
+                {{ u['name'] }} — [{{ u['role'] }}] {{ '' if u['active'] else '(Deshabilitado)' }}
+              </option>
+            {% endfor %}
+          </select>
+
+          <label for="password">Contraseña de Sesión</label>
+          <input type="password" id="password" name="password" value="Buap2026!" required>
+
+          <div id="mfa-box" class="mfa-box">
+            <label for="mfa_code">Código MFA (TOTP 6 dígitos — Demo: <code>482910</code>)</label>
+            <input type="text" id="mfa_code" name="mfa_code" maxlength="6" value="482910">
+          </div>
+
+          <div class="auth-actions">
+            <button type="submit" class="btn btn-primary">Iniciar Sesión Autenticada</button>
+            <a href="{{ url_for('guest_login') }}" class="btn btn-secondary text-center">Entrar sin Autenticar (Invitado)</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Segmentación Red ACL e IoT · CAS BUAP{% endblock %}
+{% block header_title %}Segmentación de Red (VLAN/ACL) y Dispositivos IoT{% endblock %}
+{% block header_desc %}Control de tráfico entre segmentos lógicos y operación de dispositivos físicos simulados.{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <h3>Segmentos Lógicos VLAN (RF10)</h3>
+    <div class="vlan-grid">
+      {% for v in vlans %}
+      <div class="vlan-card">
+        <strong>{{ v['id'] }} · {{ v['name'] }}</strong>
+        <div class="vlan-sub">{{ v['subnet'] }}</div>
+        <p class="muted-sm">{{ v['desc'] }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Simulador de Paquetes ACL</h3>
+    <form action="{{ url_for('red_iot') }}" method="POST">
+      <label for="src_vlan">Segmento Origen</label>
+      <select id="src_vlan" name="src_vlan">
+        {% for v in vlans %}
+          <option value="{{ v['id'] }}" {{ 'selected' if v['id'] == 'VLAN 30' }}>{{ v['id'] }} · {{ v['name'] }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="dst_vlan">Segmento Destino</label>
+      <select id="dst_vlan" name="dst_vlan">
+        {% for v in vlans %}
+          <option value="{{ v['id'] }}" {{ 'selected' if v['id'] == 'VLAN 10' }}>{{ v['id'] }} · {{ v['name'] }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="proto">Protocolo / Puerto</label>
+      <select id="proto" name="proto">
+        <option value="HTTPS/443">HTTPS (TCP/443) · Servicios Académicos</option>
+        <option value="SSH/22">SSH (TCP/22) · Administración Remota</option>
+        <option value="MQTT/8883">MQTT (TCP/8883) · Telemetría IoT</option>
+      </select>
+
+      <button type="submit" class="btn btn-primary mt-1">Evaluar Paquete ACL</button>
+    </form>
+
+    {% if acl_result %}
+    <div class="decision-box {{ 'allow' if acl_result['allowed'] else 'deny' }} mt-1">
+      <strong>{{ 'TRÁFICO PERMITIDO' if acl_result['allowed'] else 'TRÁFICO BLOQUEADO' }} ({{ acl_result['rule_id'] }})</strong>
+      <p class="mt-05">{{ acl_result['reason'] }}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h3>Reglas ACL Configuradas</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Regla</th><th>Origen</th><th>Destino</th><th>Protocolo</th><th>Acción</th><th>Justificación</th></tr></thead>
+      <tbody>
+        {% for r in acl_rules %}
+        <tr>
+          <td><strong>{{ r['id'] }}</strong></td>
+          <td>{{ r['src'] }}</td>
+          <td>{{ r['dst'] }}</td>
+          <td>{{ r['proto'] }}</td>
+          <td><span class="{{ 'tag-allow' if r['action'] == 'ALLOW' else 'tag-deny' }}">{{ r['action'] }}</span></td>
+          <td>{{ r['reason'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Dispositivos IoT del Laboratorio (RF09)</h3>
+  <div class="iot-grid">
+    {% for d in devices %}
+    <div class="iot-card">
+      <div class="card-header-flex">
+        <strong>{{ d['name'] }}</strong>
+        <span class="{{ 'tag-allow' if d['active'] else 'tag-deny' }}">{{ 'Activo' if d['active'] else 'Deshabilitado' }}</span>
+      </div>
+      <p class="muted-sm">
+        ID: {{ d['id'] }} · {{ d['type'] }}<br>
+        Ubicación: {{ d['location'] }} ({{ d['vlan'] }})<br>
+        Nivel: {{ d['access_level'] }} · Estado: <strong>{{ d['last_state'] }}</strong>
+      </p>
+      <div class="iot-actions">
+        <form action="{{ url_for('operate_iot', device_id=d['id']) }}" method="POST">
+          <button type="submit" class="btn btn-primary btn-sm">Operar / Abrir</button>
+        </form>
+        <form action="{{ url_for('toggle_iot', device_id=d['id']) }}" method="POST">
+          <button type="submit" class="btn btn-secondary btn-sm">Habilitar/Deshabilitar</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

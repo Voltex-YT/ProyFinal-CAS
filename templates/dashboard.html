@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Panel Principal · CAS BUAP{% endblock %}
+{% block header_title %}Panel Principal{% endblock %}
+{% block header_desc %}Resumen general del entorno de control de acceso y métricas en servidor.{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+  <div class="kpi-card"><div class="kpi-label">Identidades Registradas</div><div class="kpi-value">{{ total_users }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Recursos Protegidos</div><div class="kpi-value">{{ total_resources }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Accesos Permitidos</div><div class="kpi-value text-success">{{ allowed_count }}</div></div>
+  <div class="kpi-card"><div class="kpi-label">Accesos Denegados</div><div class="kpi-value text-danger">{{ denied_count }}</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Arquitectura de Evaluación Multicapa (Servidor)</h3>
+    <ol class="pipeline-list">
+      <li><strong>Capa 1 · Identidad y Sesión:</strong> Verifica sesión Flask, hash de contraseña, MFA y estado activo.</li>
+      <li><strong>Capa 2 · Red y Segmentación (ACL):</strong> Evalúa VLAN origen contra VLAN destino en <code>auth_engine.py</code>.</li>
+      <li><strong>Capa 3 · RBAC (Rol Base):</strong> Valida matriz de permisos por rol antes de ejecutar operaciones.</li>
+      <li><strong>Capa 4 · ABAC (Atributos):</strong> Comprueba departamento, ventana horaria (07:00–20:00) y postura del dispositivo.</li>
+      <li><strong>Capa 5 · ReBAC (Relaciones):</strong> Verifica titularidad académica o asignación técnica sobre el recurso.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>Últimos Eventos de Auditoría</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Evento</th><th>Identidad</th><th>Operación</th><th>Resultado</th></tr></thead>
+        <tbody>
+          {% for l in recent_logs %}
+          <tr>
+            <td>{{ l['event_code'] }}</td>
+            <td>{{ l['identity'] }}</td>
+            <td>{{ l['operation'] }}</td>
+            <td><span class="{{ 'tag-allow' if l['result'] == 'PERMITIDO' else 'tag-deny' }}">{{ l['result'] }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Simulador de Solicitudes · CAS BUAP{% endblock %}
+{% block header_title %}Simulador de Solicitudes de Acceso{% endblock %}
+{% block header_desc %}Evaluación en servidor del motor multicapa (Identidad + ACL + RBAC + ABAC + ReBAC).{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <h3>Parámetros de la Solicitud (RF05 / RF06)</h3>
+    <form action="{{ url_for('solicitudes') }}" method="POST">
+      <label for="user_id">Identidad Solicitante</label>
+      <select id="user_id" name="user_id">
+        <option value="">-- Usuario No Autenticado (Anónimo) --</option>
+        {% for u in users %}
+          <option value="{{ u['id'] }}">{{ u['id'] }} · {{ u['name'] }} ({{ u['role'] }})</option>
+        {% endfor %}
+      </select>
+
+      <label for="resource_id">Recurso Objetivo</label>
+      <select id="resource_id" name="resource_id">
+        {% for r in resources %}
+          <option value="{{ r['id'] }}">{{ r['id'] }} · {{ r['name'] }} [{{ r['vlan'] }}]</option>
+        {% endfor %}
+        <option value="RES-999">RES-999 · Recurso Inexistente (Prueba)</option>
+      </select>
+
+      <label for="operation">Operación Solicitada</label>
+      <select id="operation" name="operation">
+        {% for op_key, op_label in operations %}
+          <option value="{{ op_key }}">{{ op_label }}</option>
+        {% endfor %}
+      </select>
+
+      <div class="form-row-2">
+        <div>
+          <label for="hour">Hora de Solicitud (0–23h)</label>
+          <input type="number" id="hour" name="hour" min="0" max="23" value="11">
+        </div>
+        <div>
+          <label for="device_trust">Postura del Dispositivo</label>
+          <select id="device_trust" name="device_trust">
+            <option value="Confiable">Confiable (Registrado)</option>
+            <option value="No confiable">No confiable (BYOD sin MDM)</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary mt-1">Evaluar en Motor Flask</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Veredicto del Motor de Autorización</h3>
+    {% if evaluation %}
+      <div class="decision-box {{ 'allow' if evaluation['decision'] == 'PERMITIDO' else 'deny' }}">
+        <h4>Resultado: {{ evaluation['decision'] }}</h4>
+        <p class="mt-05"><strong>Regla determinante:</strong> {{ evaluation['rule'] }}</p>
+        <p class="mt-05">{{ evaluation['reason'] }}</p>
+        <ul class="trace-list">
+          {% for step in evaluation['trace'] %}
+            <li>{{ step }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% else %}
+      <div class="decision-placeholder">
+        Envía una solicitud desde el formulario izquierdo para ver la traza de evaluación paso a paso.
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

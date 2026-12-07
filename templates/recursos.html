@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Recursos Protegidos · CAS BUAP{% endblock %}
+{% block header_title %}Recursos Protegidos{% endblock %}
+{% block header_desc %}Inventario de servidores, laboratorios y activos clasificados por VLAN y nivel.{% endblock %}
+
+{% block content %}
+{% if can('modificar_recursos') %}
+<div class="card">
+  <h3>Registrar Recurso Protegido (RF03)</h3>
+  <form action="{{ url_for('recursos') }}" method="POST" class="form-grid">
+    <input type="text" name="id" placeholder="ID (ej. RES-06)" required>
+    <input type="text" name="name" placeholder="Nombre del recurso" required>
+    <select name="type">
+      <option value="Servidor">Servidor</option>
+      <option value="Laboratorio">Laboratorio</option>
+      <option value="Aplicación">Aplicación</option>
+      <option value="Red">Red</option>
+    </select>
+    <select name="dept">
+      <option value="Sistemas">Sistemas</option>
+      <option value="Redes">Redes</option>
+      <option value="IoT">IoT</option>
+      <option value="Seguridad" selected>Seguridad</option>
+    </select>
+    <select name="vlan">
+      <option value="VLAN 10">VLAN 10</option>
+      <option value="VLAN 20">VLAN 20</option>
+      <option value="VLAN 30">VLAN 30</option>
+      <option value="VLAN 50" selected>VLAN 50</option>
+    </select>
+    <select name="classification">
+      <option value="Público">Público</option>
+      <option value="Interno" selected>Interno</option>
+      <option value="Restringido">Restringido</option>
+      <option value="Crítico">Crítico</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Registrar Recurso</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>Inventario de Recursos</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Recurso</th><th>Tipo</th><th>Departamento</th><th>VLAN</th><th>Clasificación</th><th>Titular (ReBAC)</th><th>Técnico Asignado</th></tr>
+      </thead>
+      <tbody>
+        {% for r in resources %}
+        <tr>
+          <td>{{ r['id'] }}</td>
+          <td>{{ r['name'] }}</td>
+          <td>{{ r['type'] }}</td>
+          <td>{{ r['dept'] }}</td>
+          <td>{{ r['vlan'] }}</td>
+          <td>{{ r['classification'] }}</td>
+          <td>{{ r['owner_id'] }}</td>
+          <td>{{ r['assigned_tech_id'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

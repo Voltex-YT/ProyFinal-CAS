@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Auditoría y Logs · CAS BUAP{% endblock %}
+{% block header_title %}Módulo de Auditoría e Integridad{% endblock %}
+{% block header_desc %}Bitácora persistente en SQLite, filtrado y exportación de reportes.{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header-flex">
+    <h3>Registros de Actividad (RF07 / RF08 / RF12)</h3>
+    <div class="btn-group">
+      <a href="{{ url_for('export_audit', fmt='json') }}" class="btn btn-secondary btn-sm">Exportar JSON</a>
+      <a href="{{ url_for('export_audit', fmt='csv') }}" class="btn btn-secondary btn-sm">Exportar CSV</a>
+      <form action="{{ url_for('delete_audit_logs') }}" method="POST" style="display:inline">
+        <button type="submit" class="btn btn-danger btn-sm">Intentar Eliminar Logs</button>
+      </form>
+    </div>
+  </div>
+
+  <form action="{{ url_for('auditoria') }}" method="GET" class="filter-bar">
+    <input type="text" name="user" value="{{ q_user }}" placeholder="Filtrar por usuario...">
+    <input type="text" name="resource" value="{{ q_res }}" placeholder="Filtrar por recurso...">
+    <select name="result">
+      <option value="ALL" {{ 'selected' if q_result == 'ALL' }}>Todos los resultados</option>
+      <option value="PERMITIDO" {{ 'selected' if q_result == 'PERMITIDO' }}>PERMITIDO</option>
+      <option value="DENEGADO" {{ 'selected' if q_result == 'DENEGADO' }}>DENEGADO</option>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Evento</th><th>Fecha y Hora</th><th>Identidad</th><th>Recurso</th><th>Operación</th><th>Resultado</th><th>Motivo</th></tr>
+      </thead>
+      <tbody>
+        {% for l in logs %}
+        <tr>
+          <td>{{ l['event_code'] }}</td>
+          <td>{{ l['timestamp'] }}</td>
+          <td>{{ l['identity'] }}</td>
+          <td>{{ l['resource'] }}</td>
+          <td>{{ l['operation'] }}</td>
+          <td><span class="{{ 'tag-allow' if l['result'] == 'PERMITIDO' else 'tag-deny' }}">{{ l['result'] }}</span></td>
+          <td>{{ l['reason'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

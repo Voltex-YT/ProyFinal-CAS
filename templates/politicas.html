@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Políticas de Acceso · CAS BUAP{% endblock %}
+{% block header_title %}Políticas de Acceso (ABAC / ReBAC){% endblock %}
+{% block header_desc %}Configuración dinámica de reglas contextuales y relacionales en el servidor.{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h3>Políticas Activas del Motor (RF04)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Código</th><th>Modelo</th><th>Nombre</th><th>Condición Evaluada</th><th>Estado</th><th>Control</th></tr>
+      </thead>
+      <tbody>
+        {% for p in policies %}
+        <tr>
+          <td><strong>{{ p['id'] }}</strong></td>
+          <td>{{ p['model'] }}</td>
+          <td>{{ p['name'] }}</td>
+          <td>{{ p['description'] }}</td>
+          <td><span class="{{ 'tag-allow' if p['enabled'] else 'tag-deny' }}">{{ 'Activa' if p['enabled'] else 'Inactiva' }}</span></td>
+          <td>
+            <form action="{{ url_for('toggle_policy', policy_id=p['id']) }}" method="POST">
+              <button type="submit" class="btn btn-secondary btn-sm">Alternar</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

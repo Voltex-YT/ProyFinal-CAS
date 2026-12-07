@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Suite de Pruebas P01–P15 · CAS BUAP{% endblock %}
+{% block header_title %}Suite de Pruebas de Seguridad (P01–P15){% endblock %}
+{% block header_desc %}Validación automatizada de controles positivos y negativos directamente en el motor Flask.{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header-flex">
+    <h3>Casos de Prueba Mínimos (RF11)</h3>
+    <form action="{{ url_for('pruebas') }}" method="POST">
+      <button type="submit" class="btn btn-primary">Ejecutar los 15 Casos de Prueba</button>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Escenario</th><th>Esperado</th><th>Obtenido</th><th>Estado</th><th>Detalle de Evaluación</th></tr>
+      </thead>
+      <tbody>
+        {% for t in results %}
+        <tr>
+          <td><strong>{{ t['id'] }}</strong></td>
+          <td>{{ t['desc'] }}</td>
+          <td><span class="{{ 'tag-allow' if t['expected'] == 'PERMITIDO' else 'tag-deny' }}">{{ t['expected'] }}</span></td>
+          <td>
+            {% if t['obtained'] %}
+              <span class="{{ 'tag-allow' if t['obtained'] == 'PERMITIDO' else 'tag-deny' }}">{{ t['obtained'] }}</span>
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td>{{ 'PASS' if t['passed'] else ('FAIL' if t['passed'] == False else 'Pendiente') }}</td>
+          <td>{{ t['detail'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
